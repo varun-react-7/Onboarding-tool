@@ -1,0 +1,72 @@
+auth_enabled: false
+
+server:
+  http_listen_port: 3100
+  grpc_listen_port: 9096
+
+common:
+  instance_addr: 127.0.0.1
+  path_prefix: /tmp/loki
+  storage:
+    filesystem:
+      chunks_directory: /tmp/loki/chunks
+      rules_directory: /tmp/loki/rules
+  replication_factor: 1
+  ring:
+    kvstore:
+      store: inmemory
+
+query_range:
+  results_cache:
+    cache:
+      embedded_cache:
+        enabled: true
+        max_size_mb: 100
+
+schema_config:
+  configs:
+    - from: 2020-10-24
+      store: tsdb
+      object_store: filesystem
+      schema: v11
+      index:
+        prefix: index_
+        period: 24h
+
+# HIGH-PERFORMANCE QUEUE AND CONCURRENCY TUNING FOR DYNAMIC DASHBOARDS
+limits_config:
+  max_query_parallelism: 32
+  reject_old_samples: true
+  reject_old_samples_max_age: 168h
+  creation_grace_period: 168h
+  retention_period: 720h
+  # ROOT CAUSE FIX: Previously, log entries > 256 KB (Loki's default) were
+  # silently DROPPED with no error in Python or Promtail. This caused indexing
+  # tokens to never appear in the dashboard because each indexing log entry
+  # embedded the full document section text (5-20 KB) + raw_response object
+  # (50-200 KB), exceeding the limit. Setting max_line_size_truncate = true
+  # ensures oversized entries are truncated rather than dropped entirely,
+  # preserving the critical numeric fields (tokens, cost, trace_id) that appear
+  # at the start of the JSON. The Python fix (observability.py) already caps
+  # payloads to 200 KB, so this is a belt-and-suspenders safety net.
+  max_line_size: 524288        # 512 KB explicit limit (up from 256 KB default)
+  max_line_size_truncate: true # TRUNCATE instead of DROP on oversized entries
+
+compactor:
+  working_directory: /tmp/loki/retention
+  compaction_interval: 10m
+  retention_enabled: true
+  retention_delete_delay: 2h
+  retention_delete_worker_count: 150
+
+ingester:
+  max_chunk_age: 168h
+
+frontend:
+  max_outstanding_per_tenant: 4096
+
+query_scheduler:
+  max_outstanding_requests_per_tenant: 4096
+
+ruler:
+  alertmanager_url: http://localhost:9093

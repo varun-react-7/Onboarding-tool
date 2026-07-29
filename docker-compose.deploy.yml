@@ -1,0 +1,45 @@
+services:
+  db:
+    # Production-grade postgres health check
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d client_onboarding"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: always
+
+  server:
+    # Remove local code bind mounts for immutable production deployments
+    volumes:
+      - uploads_data:/app/uploads
+      - contracts_volume:/contracts
+    depends_on:
+      db:
+        condition: service_healthy
+    # Production-grade server health check using native Python urllib
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/').read()"]
+      interval: 15s
+      timeout: 10s
+      retries: 3
+    restart: always
+
+  client:
+    # Remove local code bind mounts for immutable production deployments
+    volumes:
+      - client_node_modules:/app/node_modules
+    # Revert to default Dockerfile CMD (immutable build)
+    command: []
+    depends_on:
+      server:
+        condition: service_healthy
+    restart: always
+
+  grafana:
+    restart: always
+
+  loki:
+    restart: always
+
+  promtail:
+    restart: always

@@ -1,0 +1,7 @@
+{
+  "name": "syntrix-workspace",
+  "private": true,
+  "workspaces": [
+    "client"
+  ]
+}

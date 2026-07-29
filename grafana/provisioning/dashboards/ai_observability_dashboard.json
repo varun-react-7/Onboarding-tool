@@ -1,0 +1,770 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": { "type": "grafana", "uid": "-- Grafana --" },
+        "enable": true,
+        "hide": true,
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "description": "Full AI pipeline observability — tokens, cost, latency, errors, per-agent & per-purpose breakdowns. 100% Loki-powered, zero Postgres.",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": 1,
+  "uid": "ai_observability",
+  "links": [],
+  "liveNow": false,
+  "panels": [
+
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+      "id": 100,
+      "title": "📊 Key Performance Indicators",
+      "type": "row"
+    },
+
+    {
+      "datasource": { "type": "loki", "uid": "Loki" },
+      "gridPos": { "h": 4, "w": 4, "x": 0, "y": 1 },
+      "id": 1,
+      "title": "Total Tokens",
+      "type": "stat",
+      "targets": [{
+        "datasource": { "type": "loki", "uid": "Loki" },
+        "editorMode": "code",
+        "expr": "sum(sum_over_time({job=\"syntrix-app\", log_type=\"ai_pipeline\"} | json | user_email =~ \"$user_email\" | purpose =~ \"$purpose\" | unwrap total_tokens [$__range]))",
+        "queryType": "instant",
+        "refId": "A"
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "#3b82f6", "mode": "fixed" },
+          "decimals": 0,
+          "mappings": [],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "blue", "value": null }] },
+          "unit": "short"
+        }
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["sum"], "fields": "", "values": false },
+        "textMode": "auto"
+      }
+    },
+
+    {
+      "datasource": { "type": "loki", "uid": "Loki" },
+      "gridPos": { "h": 4, "w": 4, "x": 4, "y": 1 },
+      "id": 2,
+      "title": "Prompt Tokens",
+      "type": "stat",
+      "targets": [{
+        "datasource": { "type": "loki", "uid": "Loki" },
+        "editorMode": "code",
+        "expr": "sum(sum_over_time({job=\"syntrix-app\", log_type=\"ai_pipeline\"} | json | user_email =~ \"$user_email\" | purpose =~ \"$purpose\" | unwrap prompt_tokens [$__range]))",
+        "queryType": "instant",
+        "refId": "A"
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "#8b5cf6", "mode": "fixed" },
+          "decimals": 0,
+          "unit": "short"
+        }
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["sum"], "fields": "", "values": false },
+        "textMode": "auto"
+      }
+    },
+
+    {
+      "datasource": { "type": "loki", "uid": "Loki" },
+      "gridPos": { "h": 4, "w": 4, "x": 8, "y": 1 },
+      "id": 3,
+      "title": "Completion Tokens",
+      "type": "stat",
+      "targets": [{
+        "datasource": { "type": "loki", "uid": "Loki" },
+        "editorMode": "code",
+        "expr": "sum(sum_over_time({job=\"syntrix-app\", log_type=\"ai_pipeline\"} | json | user_email =~ \"$user_email\" | purpose =~ \"$purpose\" | unwrap completion_tokens [$__range]))",
+        "queryType": "instant",
+        "refId": "A"
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "#22d3ee", "mode": "fixed" },
+          "decimals": 0,
+          "unit": "short"
+        }
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["sum"], "fields": "", "values": false },
+        "textMode": "auto"
+      }
+    },
+
+    {
+      "datasource": { "type": "loki", "uid": "Loki" },
+      "gridPos": { "h": 4, "w": 4, "x": 12, "y": 1 },
+      "id": 4,
+      "title": "Accumulated Cost (USD)",
+      "type": "stat",
+      "targets": [{
+        "datasource": { "type": "loki", "uid": "Loki" },
+        "editorMode": "code",
+        "expr": "sum(sum_over_time({job=\"syntrix-app\", log_type=\"ai_pipeline\"} | json | user_email =~ \"$user_email\" | purpose =~ \"$purpose\" | unwrap cost [$__range]))",
+        "queryType": "instant",
+        "refId": "A"
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "#10b981", "mode": "fixed" },
+          "decimals": 6,
+          "unit": "currencyUSD"
+        }
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["sum"], "fields": "", "values": false },
+        "textMode": "auto"
+      }
+    },
+
+    {
+      "datasource": { "type": "loki", "uid": "Loki" },
+      "gridPos": { "h": 4, "w": 4, "x": 16, "y": 1 },
+      "id": 5,
+      "title": "Avg Latency per Call",
+      "type": "stat",
+      "targets": [{
+        "datasource": { "type": "loki", "uid": "Loki" },
+        "editorMode": "code",
+        "expr": "avg(avg_over_time({job=\"syntrix-app\", log_type=\"ai_pipeline\"} | json | user_email =~ \"$user_email\" | purpose =~ \"$purpose\" | unwrap latency_ms [$__range])) / 1000",
+        "queryType": "instant",
+        "refId": "A"
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 5 },
+              { "color": "red", "value": 15 }
+            ]
+          },
+          "unit": "s"
+        }
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "auto"
+      }
+    },
+
+    {
+      "datasource": { "type": "loki", "uid": "Loki" },
+      "gridPos": { "h": 4, "w": 4, "x": 20, "y": 1 },
+      "id": 6,
+      "title": "Failed Tool Calls",
+      "type": "stat",
+      "targets": [{
+        "datasource": { "type": "loki", "uid": "Loki" },
+        "editorMode": "code",
+        "expr": "sum(sum_over_time({job=\"syntrix-app\", log_type=\"ai_pipeline\"} | json | user_email =~ \"$user_email\" | purpose =~ \"$purpose\" | unwrap failed_tool_calls [$__range]))",
+        "queryType": "instant",
+        "refId": "A"
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 1 }
+            ]
+          },
+          "unit": "short"
+        }
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["sum"], "fields": "", "values": false },
+        "textMode": "auto"
+      }
+    },
+
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 5 },
+      "id": 101,
+      "title": "📈 Token Consumption Over Time",
+      "type": "row"
+    },
+
+    {
+      "datasource": { "type": "loki", "uid": "Loki" },
+      "gridPos": { "h": 9, "w": 16, "x": 0, "y": 6 },
+      "id": 10,
+      "title": "Token Consumption Timeline (by Purpose)",
+      "type": "timeseries",
+      "targets": [{
+        "datasource": { "type": "loki", "uid": "Loki" },
+        "editorMode": "code",
+        "expr": "sum by (purpose) (sum_over_time({job=\"syntrix-app\", log_type=\"ai_pipeline\"} | json | user_email =~ \"$user_email\" | purpose =~ \"$purpose\" | unwrap total_tokens [$__interval]))",
+        "legendFormat": "{{purpose}}",
+        "queryType": "range",
+        "refId": "A"
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 60,
+            "lineWidth": 1,
+            "stacking": { "group": "A", "mode": "normal" },
+            "gradientMode": "opacity"
+          },
+          "unit": "short"
+        }
+      },
+      "options": {
+        "legend": { "displayMode": "table", "placement": "right", "showLegend": true, "calcs": ["sum", "max"] },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      }
+    },
+
+    {
+      "datasource": { "type": "loki", "uid": "Loki" },
+      "gridPos": { "h": 9, "w": 8, "x": 16, "y": 6 },
+      "id": 11,
+      "title": "Invocations by Purpose (Donut)",
+      "type": "piechart",
+      "targets": [{
+        "datasource": { "type": "loki", "uid": "Loki" },
+        "editorMode": "code",
+        "expr": "sum by (purpose) (count_over_time({job=\"syntrix-app\", log_type=\"ai_pipeline\"} | json | user_email =~ \"$user_email\" | purpose =~ \"$purpose\" [$__range]))",
+        "legendFormat": "{{purpose}}",
+        "queryType": "instant",
+        "refId": "A"
+      }],
+      "options": {
+        "legend": { "displayMode": "table", "placement": "right", "showLegend": true },
+        "pieType": "donut",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": true },
+        "tooltip": { "mode": "single" }
+      }
+    },
+
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 15 },
+      "id": 102,
+      "title": "🤖 Agent & Model Breakdown",
+      "type": "row"
+    },
+
+    {
+      "datasource": { "type": "loki", "uid": "Loki" },
+      "gridPos": { "h": 9, "w": 8, "x": 0, "y": 16 },
+      "id": 20,
+      "title": "Tokens by AI Model",
+      "type": "bargauge",
+      "targets": [{
+        "datasource": { "type": "loki", "uid": "Loki" },
+        "editorMode": "code",
+        "expr": "sum by (model_used) (sum_over_time({job=\"syntrix-app\", log_type=\"ai_pipeline\"} | json | user_email =~ \"$user_email\" | purpose =~ \"$purpose\" | unwrap total_tokens [$__range]))",
+        "legendFormat": "{{model_used}}",
+        "queryType": "instant",
+        "refId": "A"
+      }],
+      "fieldConfig": {
+        "defaults": { "color": { "mode": "palette-classic" }, "unit": "short" }
+      },
+      "options": {
+        "displayMode": "lcd",
+        "orientation": "horizontal",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": true },
+        "showUnfilled": true
+      }
+    },
+
+    {
+      "datasource": { "type": "loki", "uid": "Loki" },
+      "gridPos": { "h": 9, "w": 8, "x": 8, "y": 16 },
+      "id": 21,
+      "title": "Cost by AI Model (USD)",
+      "type": "bargauge",
+      "targets": [{
+        "datasource": { "type": "loki", "uid": "Loki" },
+        "editorMode": "code",
+        "expr": "sum by (model_used) (sum_over_time({job=\"syntrix-app\", log_type=\"ai_pipeline\"} | json | user_email =~ \"$user_email\" | purpose =~ \"$purpose\" | unwrap cost [$__range]))",
+        "legendFormat": "{{model_used}}",
+        "queryType": "instant",
+        "refId": "A"
+      }],
+      "fieldConfig": {
+        "defaults": { "color": { "mode": "palette-classic" }, "decimals": 6, "unit": "currencyUSD" }
+      },
+      "options": {
+        "displayMode": "lcd",
+        "orientation": "horizontal",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": true },
+        "showUnfilled": true
+      }
+    },
+
+    {
+      "datasource": { "type": "loki", "uid": "Loki" },
+      "gridPos": { "h": 9, "w": 8, "x": 16, "y": 16 },
+      "id": 22,
+      "title": "Tokens by Agent Name",
+      "type": "bargauge",
+      "targets": [{
+        "datasource": { "type": "loki", "uid": "Loki" },
+        "editorMode": "code",
+        "expr": "sum by (agent_name) (sum_over_time({job=\"syntrix-app\", log_type=\"ai_pipeline\"} | json | user_email =~ \"$user_email\" | purpose =~ \"$purpose\" | unwrap total_tokens [$__range]))",
+        "legendFormat": "{{agent_name}}",
+        "queryType": "instant",
+        "refId": "A"
+      }],
+      "fieldConfig": {
+        "defaults": { "color": { "mode": "palette-classic" }, "unit": "short" }
+      },
+      "options": {
+        "displayMode": "gradient",
+        "orientation": "horizontal",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": true },
+        "showUnfilled": true
+      }
+    },
+
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 25 },
+      "id": 103,
+      "title": "⚡ Latency & Performance",
+      "type": "row"
+    },
+
+    {
+      "datasource": { "type": "loki", "uid": "Loki" },
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 26 },
+      "id": 30,
+      "title": "Avg AI Latency Over Time (by Purpose)",
+      "type": "timeseries",
+      "targets": [{
+        "datasource": { "type": "loki", "uid": "Loki" },
+        "editorMode": "code",
+        "expr": "avg by (purpose) (avg_over_time({job=\"syntrix-app\", log_type=\"ai_pipeline\"} | json | user_email =~ \"$user_email\" | purpose =~ \"$purpose\" | unwrap latency_ms [$__interval])) / 1000",
+        "legendFormat": "{{purpose}}",
+        "queryType": "range",
+        "refId": "A"
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "fillOpacity": 15, "lineWidth": 2 },
+          "unit": "s",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 5 },
+              { "color": "red", "value": 15 }
+            ]
+          }
+        }
+      },
+      "options": {
+        "legend": { "displayMode": "table", "placement": "right", "showLegend": true, "calcs": ["mean", "max"] },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      }
+    },
+
+    {
+      "datasource": { "type": "loki", "uid": "Loki" },
+      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 26 },
+      "id": 31,
+      "title": "P95 Latency by Model (ms)",
+      "type": "bargauge",
+      "targets": [{
+        "datasource": { "type": "loki", "uid": "Loki" },
+        "editorMode": "code",
+        "expr": "max by (model_used) (max_over_time({job=\"syntrix-app\", log_type=\"ai_pipeline\"} | json | user_email =~ \"$user_email\" | purpose =~ \"$purpose\" | unwrap latency_ms [$__range]))",
+        "legendFormat": "{{model_used}}",
+        "queryType": "instant",
+        "refId": "A"
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 5000 },
+              { "color": "red", "value": 15000 }
+            ]
+          },
+          "unit": "ms"
+        }
+      },
+      "options": {
+        "displayMode": "lcd",
+        "orientation": "horizontal",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": true },
+        "showUnfilled": true
+      }
+    },
+
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 35 },
+      "id": 104,
+      "title": "🌐 API & System Health",
+      "type": "row"
+    },
+
+    {
+      "datasource": { "type": "loki", "uid": "Loki" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 36 },
+      "id": 40,
+      "title": "API Response Latency Over Time (by Endpoint)",
+      "type": "timeseries",
+      "targets": [{
+        "datasource": { "type": "loki", "uid": "Loki" },
+        "editorMode": "code",
+        "expr": "avg by (path) (avg_over_time({job=\"syntrix-app\", log_type=\"api_call\"} | json | unwrap latency_ms [$__interval]))",
+        "legendFormat": "{{path}}",
+        "queryType": "range",
+        "refId": "A"
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "fillOpacity": 10, "lineWidth": 1 },
+          "unit": "ms"
+        }
+      },
+      "options": {
+        "legend": { "displayMode": "table", "placement": "bottom", "showLegend": true, "calcs": ["mean", "max"] }
+      }
+    },
+
+    {
+      "datasource": { "type": "loki", "uid": "Loki" },
+      "gridPos": { "h": 8, "w": 6, "x": 12, "y": 36 },
+      "id": 41,
+      "title": "HTTP Status Code Distribution",
+      "type": "piechart",
+      "targets": [{
+        "datasource": { "type": "loki", "uid": "Loki" },
+        "editorMode": "code",
+        "expr": "sum by (status_code) (count_over_time({job=\"syntrix-app\", log_type=\"api_call\"} | json | status_code =~ \".+\" [$__range]))",
+        "legendFormat": "HTTP {{status_code}}",
+        "queryType": "instant",
+        "refId": "A"
+      }],
+      "options": {
+        "legend": { "displayMode": "list", "placement": "right", "showLegend": true },
+        "pieType": "pie",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": true }
+      }
+    },
+
+    {
+      "datasource": { "type": "loki", "uid": "Loki" },
+      "gridPos": { "h": 8, "w": 6, "x": 18, "y": 36 },
+      "id": 42,
+      "title": "API Requests / min",
+      "type": "timeseries",
+      "targets": [{
+        "datasource": { "type": "loki", "uid": "Loki" },
+        "editorMode": "code",
+        "expr": "sum(count_over_time({job=\"syntrix-app\", log_type=\"api_call\"} | json [$__interval]))",
+        "legendFormat": "Requests/min",
+        "queryType": "range",
+        "refId": "A"
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "drawStyle": "bars", "fillOpacity": 50, "lineWidth": 1 },
+          "color": { "fixedColor": "#3b82f6", "mode": "fixed" },
+          "unit": "reqps"
+        }
+      },
+      "options": {
+        "legend": { "displayMode": "list", "placement": "bottom", "showLegend": false }
+      }
+    },
+
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 44 },
+      "id": 105,
+      "title": "🔴 Errors, Failures & Slow Requests",
+      "type": "row"
+    },
+
+    {
+      "datasource": { "type": "loki", "uid": "Loki" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 45 },
+      "id": 50,
+      "title": "AI Pipeline Errors Over Time",
+      "type": "timeseries",
+      "targets": [{
+        "datasource": { "type": "loki", "uid": "Loki" },
+        "editorMode": "code",
+        "expr": "sum by (purpose) (count_over_time({job=\"syntrix-app\", log_type=\"ai_pipeline\"} | json | response_status = \"error\" | user_email =~ \"$user_email\" | purpose =~ \"$purpose\" [$__interval]))",
+        "legendFormat": "{{purpose}} errors",
+        "queryType": "range",
+        "refId": "A"
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "drawStyle": "bars", "fillOpacity": 70, "lineWidth": 1 },
+          "color": { "fixedColor": "#f43f5e", "mode": "fixed" },
+          "unit": "short"
+        }
+      },
+      "options": {
+        "legend": { "displayMode": "table", "placement": "right", "showLegend": true, "calcs": ["sum"] }
+      }
+    },
+
+    {
+      "datasource": { "type": "loki", "uid": "Loki" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 45 },
+      "id": 51,
+      "title": "Slow API Requests (> 500ms)",
+      "type": "table",
+      "targets": [{
+        "datasource": { "type": "loki", "uid": "Loki" },
+        "editorMode": "code",
+        "expr": "{job=\"syntrix-app\", log_type=\"api_call\"} | json | latency_ms > 500",
+        "queryType": "range",
+        "refId": "A"
+      }],
+      "options": { "showHeaders": true },
+      "fieldConfig": {
+        "defaults": { "custom": { "align": "auto" } },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "latency_ms" }, "properties": [{ "id": "unit", "value": "ms" }, { "id": "displayName", "value": "Latency" }] },
+          { "matcher": { "id": "byName", "options": "path" }, "properties": [{ "id": "displayName", "value": "Endpoint" }] },
+          { "matcher": { "id": "byName", "options": "status_code" }, "properties": [{ "id": "displayName", "value": "Status" }] }
+        ]
+      }
+    },
+
+    {
+      "datasource": { "type": "loki", "uid": "Loki" },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 53 },
+      "id": 52,
+      "title": "System Error & Exception Log Stream",
+      "type": "logs",
+      "targets": [{
+        "datasource": { "type": "loki", "uid": "Loki" },
+        "editorMode": "code",
+        "expr": "{job=\"syntrix-app\"} |~ \"(?i)error|fail|exception|traceback\"",
+        "queryType": "range",
+        "refId": "A"
+      }],
+      "options": { "showLabels": true, "wrapLogMessage": true, "enableLogDetails": true, "showTime": true, "sortOrder": "Descending" }
+    },
+
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 61 },
+      "id": 106,
+      "title": "👤 Per-User Activity Ledger",
+      "type": "row"
+    },
+
+    {
+      "datasource": { "type": "loki", "uid": "Loki" },
+      "gridPos": { "h": 10, "w": 12, "x": 0, "y": 62 },
+      "id": 60,
+      "title": "Tokens Consumed per User",
+      "type": "bargauge",
+      "targets": [{
+        "datasource": { "type": "loki", "uid": "Loki" },
+        "editorMode": "code",
+        "expr": "sum by (user_email) (sum_over_time({job=\"syntrix-app\", log_type=\"ai_pipeline\"} | json | user_email =~ \"$user_email\" | purpose =~ \"$purpose\" | unwrap total_tokens [$__range]))",
+        "legendFormat": "{{user_email}}",
+        "queryType": "instant",
+        "refId": "A"
+      }],
+      "fieldConfig": {
+        "defaults": { "color": { "mode": "palette-classic" }, "unit": "short" }
+      },
+      "options": {
+        "displayMode": "gradient",
+        "orientation": "horizontal",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": true },
+        "showUnfilled": true
+      }
+    },
+
+    {
+      "datasource": { "type": "loki", "uid": "Loki" },
+      "gridPos": { "h": 10, "w": 12, "x": 12, "y": 62 },
+      "id": 61,
+      "title": "Cost per User (USD)",
+      "type": "bargauge",
+      "targets": [{
+        "datasource": { "type": "loki", "uid": "Loki" },
+        "editorMode": "code",
+        "expr": "sum by (user_email) (sum_over_time({job=\"syntrix-app\", log_type=\"ai_pipeline\"} | json | user_email =~ \"$user_email\" | purpose =~ \"$purpose\" | unwrap cost [$__range]))",
+        "legendFormat": "{{user_email}}",
+        "queryType": "instant",
+        "refId": "A"
+      }],
+      "fieldConfig": {
+        "defaults": { "color": { "mode": "palette-classic" }, "decimals": 6, "unit": "currencyUSD" }
+      },
+      "options": {
+        "displayMode": "gradient",
+        "orientation": "horizontal",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": true },
+        "showUnfilled": true
+      }
+    },
+
+    {
+      "datasource": { "type": "loki", "uid": "Loki" },
+      "gridPos": { "h": 12, "w": 24, "x": 0, "y": 72 },
+      "id": 62,
+      "title": "Full AI Pipeline Activity Table (per call)",
+      "type": "table",
+      "targets": [{
+        "datasource": { "type": "loki", "uid": "Loki" },
+        "editorMode": "code",
+        "expr": "{job=\"syntrix-app\", log_type=\"ai_pipeline\"} | json | user_email =~ \"$user_email\" | purpose =~ \"$purpose\"",
+        "queryType": "range",
+        "refId": "A"
+      }],
+      "options": { "showHeaders": true, "sortBy": [{ "displayName": "Time", "desc": true }] },
+      "fieldConfig": {
+        "defaults": { "custom": { "align": "auto", "inspect": true } },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "user_email" },     "properties": [{ "id": "displayName", "value": "User" }] },
+          { "matcher": { "id": "byName", "options": "agent_name" },     "properties": [{ "id": "displayName", "value": "Agent" }] },
+          { "matcher": { "id": "byName", "options": "model_used" },     "properties": [{ "id": "displayName", "value": "Model" }] },
+          { "matcher": { "id": "byName", "options": "purpose" },        "properties": [{ "id": "displayName", "value": "Purpose" }] },
+          { "matcher": { "id": "byName", "options": "total_tokens" },   "properties": [{ "id": "displayName", "value": "Tokens" }, { "id": "unit", "value": "short" }] },
+          { "matcher": { "id": "byName", "options": "prompt_tokens" },  "properties": [{ "id": "displayName", "value": "Prompt Tok." }] },
+          { "matcher": { "id": "byName", "options": "completion_tokens" }, "properties": [{ "id": "displayName", "value": "Completion Tok." }] },
+          { "matcher": { "id": "byName", "options": "latency_ms" },     "properties": [{ "id": "displayName", "value": "Latency" }, { "id": "unit", "value": "ms" }] },
+          { "matcher": { "id": "byName", "options": "cost" },           "properties": [{ "id": "displayName", "value": "Cost (USD)" }, { "id": "unit", "value": "currencyUSD" }, { "id": "decimals", "value": 6 }] },
+          { "matcher": { "id": "byName", "options": "response_status" },"properties": [{ "id": "displayName", "value": "Status" }, { "id": "custom.displayMode", "value": "color-background" }, { "id": "mappings", "value": [{ "type": "value", "options": { "success": { "text": "✅ success", "color": "green", "index": 0 }, "error": { "text": "❌ error", "color": "red", "index": 1 } } }] }] },
+          { "matcher": { "id": "byName", "options": "project_id" },     "properties": [{ "id": "displayName", "value": "Project" }] },
+          { "matcher": { "id": "byName", "options": "trace_id" },       "properties": [{ "id": "displayName", "value": "Trace ID" }] }
+        ]
+      }
+    },
+
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 84 },
+      "id": 107,
+      "title": "🔍 Raw Log Explorer",
+      "type": "row"
+    },
+
+    {
+      "datasource": { "type": "loki", "uid": "Loki" },
+      "gridPos": { "h": 12, "w": 24, "x": 0, "y": 85 },
+      "id": 70,
+      "title": "Structured Log Stream — All Events",
+      "type": "logs",
+      "targets": [{
+        "datasource": { "type": "loki", "uid": "Loki" },
+        "editorMode": "code",
+        "expr": "{job=\"syntrix-app\"}",
+        "queryType": "range",
+        "refId": "A"
+      }],
+      "options": { "showLabels": true, "wrapLogMessage": true, "enableLogDetails": true, "showTime": true, "sortOrder": "Descending", "prettifyLogMessage": true }
+    }
+
+  ],
+
+  "refresh": "30s",
+  "schemaVersion": 38,
+  "style": "dark",
+  "tags": ["ai", "observability", "loki", "tokens", "cost", "latency"],
+  "templating": {
+    "list": [
+      {
+        "current": { "selected": true, "value": ["$__all"] },
+        "datasource": { "type": "loki", "uid": "Loki" },
+        "definition": "{job=\"syntrix-app\", log_type=\"ai_pipeline\"}",
+        "hide": 0,
+        "includeAll": true,
+        "label": "User",
+        "multi": true,
+        "name": "user_email",
+        "options": [],
+        "query": "{job=\"syntrix-app\", log_type=\"ai_pipeline\"}",
+        "refresh": 2,
+        "regex": "/\\\"user_email\\\"\\s*:\\s*\\\"([^\\\"]+)\\\"/",
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "current": { "selected": true, "value": ["$__all"] },
+        "datasource": { "type": "loki", "uid": "Loki" },
+        "definition": "{job=\"syntrix-app\", log_type=\"ai_pipeline\"}",
+        "hide": 0,
+        "includeAll": true,
+        "label": "Purpose",
+        "multi": true,
+        "name": "purpose",
+        "options": [],
+        "query": "{job=\"syntrix-app\", log_type=\"ai_pipeline\"}",
+        "refresh": 2,
+        "regex": "/\\\"purpose\\\"\\s*:\\s*\\\"([^\\\"]+)\\\"/",
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query"
+      }
+    ]
+  },
+  "time": { "from": "now-24h", "to": "now" },
+  "timepicker": {
+    "refresh_intervals": ["10s", "30s", "1m", "5m"],
+    "time_options": ["5m", "15m", "1h", "6h", "12h", "24h", "2d", "7d", "30d"]
+  },
+  "timezone": "browser",
+  "title": "AI Observability — Token, Cost & Latency Intelligence"
+}

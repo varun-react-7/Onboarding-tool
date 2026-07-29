@@ -1,0 +1,157 @@
+services:
+  db:
+    image: ankane/pgvector:v0.5.1
+    container_name: syntrix_db
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-client_onboarding}
+      TZ: Asia/Kolkata
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./sql/database_schema.sql:/docker-entrypoint-initdb.d/init.sql
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: syntrix_pgadmin
+    restart: always
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@admin.com}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-admin}
+      TZ: Asia/Kolkata
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      - db
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  server:
+    build: ./server
+    container_name: syntrix_server
+    restart: always
+    env_file:
+      - path: ./server/.env
+        required: false
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@db:5432/${POSTGRES_DB:-client_onboarding}
+      TZ: Asia/Kolkata
+      STORAGE_PATH: /app/uploads
+      CONTRACTS_PATH: /contracts
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./server:/app
+      - uploads_data:/app/uploads
+      - contracts_volume:/contracts
+    depends_on:
+      - db
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  client:
+    build: ./client
+    container_name: syntrix_client
+    restart: always
+    ports:
+      - "5173:5173"
+    env_file:
+      - path: ./client/.env
+        required: false
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+      - WATCHPACK_POLLING=true
+    # Named volume for node_modules ensures the container-installed packages
+    # are never overwritten by the (empty) host node_modules folder.
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+    volumes:
+      - ./client:/app
+      - client_node_modules:/app/node_modules
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  loki:
+    image: grafana/loki:2.9.2
+    container_name: syntrix_loki
+    # SECURED: Port 3100 is removed from public exposure. Loki is accessible only within
+    # the internal Docker bridge network by Promtail and Grafana.
+    # If direct host access is ever required for debugging, use: - "127.0.0.1:3100:3100"
+    command: -config.file=/etc/loki/loki-config.yaml
+    volumes:
+      - loki_data:/loki
+      - ./loki-config.yaml:/etc/loki/loki-config.yaml
+    restart: always
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  promtail:
+    image: grafana/promtail:2.9.2
+    container_name: syntrix_promtail
+    user: "root"
+    volumes:
+      - ./server/logs:/var/log/app
+      - ./promtail-config.yml:/etc/promtail/config.yml
+      - /var/run/docker.sock:/var/run/docker.sock
+    command: -config.file=/etc/promtail/config.yml
+    depends_on:
+      - loki
+    restart: always
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  grafana:
+    image: grafana/grafana:10.2.3
+    container_name: syntrix_grafana
+    ports:
+      - "3000:3000" # Exposed for web app iframe embedding. For high-security production: bind to 127.0.0.1 and use Nginx/Traefik reverse proxy
+    environment:
+      - GF_SECURITY_ALLOW_EMBEDDING=true
+      - GF_AUTH_ANONYMOUS_ENABLED=true # Required for local iframe observability embedding. Set to false in high-security production
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer
+      - GF_AUTH_ANONYMOUS_ORG_NAME=Main Org.
+      - GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH=/etc/grafana/provisioning/dashboards/ai_observability_dashboard.json
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning
+    depends_on:
+      - loki
+    restart: always
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  postgres_data:
+  pgadmin_data:
+  uploads_data:
+  loki_data:
+  grafana_data:
+  client_node_modules:
+  contracts_volume:

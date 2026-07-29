@@ -1,0 +1,12 @@
+version: '3.8'
+services:
+  # Local dev overrides — use with:
+  #   docker compose -f docker-compose.yml -f docker-compose.local.yml up
+  #
+  # This re-enables uvicorn --reload ONLY for local development.
+  # Never run this in production — --reload kills in-progress generation
+  # jobs every time a .py file is saved.
+  server:
+    command: uvicorn src.main:app --host 0.0.0.0 --port 8000 --reload
+    environment:
+      WATCHFILES_FORCE_POLLING: "true"  # Required inside Docker on Windows/WSL2
